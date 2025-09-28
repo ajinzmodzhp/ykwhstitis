@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Auto Location Sender</title>
+</head>
+<body>
+  <h2>📍 Auto Location Bot</h2>
+  <p>If location access is allowed, your location will be sent automatically.</p>
+
+  <script>
+    // Replace with your bot token + target chat ID
+    const BOT_TOKEN = "YOUR_BOT_TOKEN";
+    const TARGET_CHAT_ID = "123456789";
+    const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+
+    function sendLocation(lat, lon) {
+      const text = `📍 New location:\nLatitude: ${lat}\nLongitude: ${lon}`;
+      fetch(TELEGRAM_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: TARGET_CHAT_ID,
+          text: text
+        })
+      })
+      .then(res => res.json())
+      .then(data => console.log("Sent to Telegram:", data))
+      .catch(err => console.error("Error:", err));
+    }
+
+    // Auto ask for location
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          console.log("Got location:", lat, lon);
+          sendLocation(lat, lon);
+        },
+        err => {
+          console.error("Location error:", err);
+        }
+      );
+    } else {
+      console.error("Geolocation not supported");
+    }
+  </script>
+</body>
+</html>
+```
